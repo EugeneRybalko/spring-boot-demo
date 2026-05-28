@@ -16,9 +16,30 @@ public class HelloControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    public void shouldReturnHelloWorld() throws Exception {
-        this.mockMvc.perform(get("/api/hello"))
+    public void shouldReturnPersonalizedGreeting() throws Exception {
+        this.mockMvc.perform(get("/api/hello").param("name", "Ivan"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("Hello World"));
+                .andExpect(content().string("Hello Ivan"));
+    }
+
+    @Test
+    public void shouldReturnBadRequestWhenNameMissing() throws Exception {
+        this.mockMvc.perform(get("/api/hello"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Name parameter is required"));
+    }
+
+    @Test
+    public void shouldReturnBadRequestWhenNameEmpty() throws Exception {
+        this.mockMvc.perform(get("/api/hello").param("name", ""))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Name parameter is required"));
+    }
+
+    @Test
+    public void shouldReturnBadRequestWhenNameWhitespace() throws Exception {
+        this.mockMvc.perform(get("/api/hello").param("name", "   "))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string("Name parameter is required"));
     }
 }
